@@ -1,0 +1,193 @@
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+import os
+import numpy as np
+
+script_dir = os.path.dirname(os.path.abspath(__file__))
+directory = os.path.join(script_dir, "../data/rep6_switch/")
+output_dir = os.path.join(script_dir, "../figures/")
+size_threshold = 150
+regions = [(2512, 2900), (3028, 3412)]
+
+def intersect(region1, region2):
+    start1, end1 = region1
+    start2, end2 = region2
+
+    start = max(start1, start2)
+    end = min(end1, end2)
+
+    if start <= end:
+        return (start, end)
+    else:
+        return None
+
+
+def set_style(ax):
+    # fig = plt.figure(figsize=figsize)
+    # ax = fig.add_subplot(111)  # 111 means 1 row, 1 column, 1st subplot
+    ax.spines[["right", "top", "bottom"]].set_visible(False)
+    # ax.spines["bottom"].set_linewidth(1.5)  # Bottom (x-axis) spine
+    ax.spines["left"].set_linewidth(1.5)  # Left (y-axis) spine
+    # ax.tick_params(axis="both", width=2)
+    ax.tick_params(axis="x", width=0, labelbottom=False)
+    ax.tick_params(axis="y", width=2, labelsize=6)
+
+
+def odds_ratio(f):
+    a = b = c = 0
+    with open(f) as file:
+        for line in file:
+            if not line.strip() or line.startswith(("#", "track ", "browser ")):
+                continue
+            cell = line.rstrip("\r\n").split("\t")
+            sizes = cell[10].split(",")
+            starts = cell[11].split(",")
+            p1intersect = False
+            p2intersect = False
+            for size, start in zip(sizes, starts):
+                if not size or not start:
+                    continue
+                size = int(size)
+                if size > size_threshold:
+                    block_start = int(cell[1]) + int(start)
+                    block_end = block_start + size
+                    p1 = intersect(regions[0], (block_start, block_end))
+                    p2 = intersect(regions[1], (block_start, block_end))
+                    if p1 is not None:
+                        p1intersect = True
+                    if p2 is not None:
+                        p2intersect = True
+            if p1intersect and p2intersect:
+                a += 1
+            elif p1intersect:
+                b += 1
+            elif p2intersect:
+                c += 1
+    return round((2 * a / (b + c)) ** 2, 2) if b + c else float("nan")
+
+
+os.makedirs(output_dir, exist_ok=True)
+
+for svg_name, filter_entries in (
+    ("4C_switch60.svg", ["marg60.bam.msp.bed", "mar160.bam.msp.bed", "mar601.bam.msp.bed", "marg1.bam.msp.bed"]),
+    ("4C_switch90.svg", ["marg90.bam.msp.bed", "mar190.bam.msp.bed", "mar901.bam.msp.bed", "marg1.bam.msp.bed"]),
+):
+    f_n = len(filter_entries)
+    fig, ax = plt.subplots(2 * f_n, 1, gridspec_kw={"height_ratios": [2, 1] * f_n}, figsize=(4, f_n), sharex=True)
+    for fei, f in enumerate(filter_entries):
+        f_name = f.split(".")[0]
+        f = os.path.join(directory, f)
+        set_style(ax[2 * fei])
+        set_style(ax[2 * fei + 1])
+        # get coverage
+        fiber5000 = np.ones([5000])
+        coverage5000 = np.zeros([5000])
+
+        with open(f) as file:
+            for line in file:
+                if not line.strip() or line.startswith(("#", "track ", "browser ")):
+                    continue
+                cell = line.rstrip("\r\n").split("\t")
+                sizes = cell[10]
+                starts = cell[11]
+                for i in range(int(cell[1]), int(cell[2])):
+                    if i < 5000:
+                        fiber5000[i - 1] += 1
+                for size, start in zip(sizes.split(","), starts.split(",")):
+                    if not size or not start:
+                        continue
+                    size = int(size)
+                    start = int(start)
+
+                    if size > size_threshold:
+                        block_start = start + int(cell[1])
+                        block_end = block_start + size
+                        for i in range(block_start, block_end):
+                            if i < 5000:
+                                coverage5000[i - 1] += 1
+        coverage5000 = coverage5000 / fiber5000
+        ax[2 * fei].set_ylim(0, 0.9)
+        ax[2 * fei].set_yticks([0.9])
+        alpha = 0.85
+        if fei == 3:
+            alpha = 0.35
+        stat = odds_ratio(f)
+        ax[2 * fei].text(1, 0, f"{stat}", transform=ax[2 * fei].transAxes, ha="center", va="center", fontsize=8)
+        ax[2 * fei].bar(range(5000), coverage5000, width=1.0, color="#c03830", alpha=alpha)
+        ax[2 * fei].set_ylabel(f_name, rotation=0, fontsize="12")
+        ax[2 * fei].yaxis.set_label_coords(-0.33, -0.5)
+        rect = Rectangle(
+            (2448 + 64, 0),
+            256 + 64,
+            1000,
+            edgecolor="grey",
+            facecolor="grey",
+            alpha=0.15,
+            linewidth=0.05,
+        )
+        ax[2 * fei].add_patch(rect)
+        rect = Rectangle(
+            (2448 + 512 + 64, 0),
+            256 + 64,
+            1000,
+            edgecolor="grey",
+            facecolor="grey",
+            alpha=0.15,
+            linewidth=0.05,
+        )
+        ax[2 * fei].add_patch(rect)
+        # get coverage
+        fibers = []
+        with open(f) as file:
+            fi = 0
+            for qi, line in enumerate(file):
+                if not line.strip() or line.startswith(("#", "track ", "browser ")):
+                    continue
+                cell = line.rstrip("\r\n").split("\t")
+                sizes = cell[10].split(",")
+                starts = cell[11].split(",")
+                fiber_len = int(cell[2]) - int(cell[1])
+                if fiber_len < 500:
+                    continue
+                fi += 1
+                msp_amt = 0
+                for size in sizes:
+                    if size:
+                        msp_amt += int(size)
+                fibers.append([msp_amt, (int(cell[1]), fiber_len, sizes, starts)])
+            fibers = fibers[:100]
+            fibers.sort(key=lambda x: x[0], reverse=False)
+            for fi, fiber in enumerate(fibers):
+                rect = Rectangle(
+                    (fiber[1][0], fi),
+                    fiber[1][1],
+                    1,
+                    edgecolor="#f0f0f0",
+                    facecolor="#f0f0f0",
+                    alpha=1,
+                    linewidth=1.00,
+                )
+                ax[2 * fei + 1].add_patch(rect)
+                for size, start in zip(fiber[1][2], fiber[1][3]):
+                    if not size or not start:
+                        continue
+                    if int(size) > size_threshold:
+                        rect = Rectangle(
+                            (fiber[1][0] + int(start), fi),
+                            int(size),
+                            1,
+                            edgecolor="#c03830",
+                            facecolor="#c03830",
+                            alpha=1,
+                            linewidth=1.5,
+                        )
+                        ax[2 * fei + 1].add_patch(rect)
+        ax[2 * fei + 1].spines["left"].set_linewidth(0)
+        ax[2 * fei + 1].set_xlim(2448 - 103 * 2.5, 3481 + 102 * 3)
+
+        # Set y-axis ticks to just the maximum
+        ax[2 * fei + 1].set_yticks([])
+        ax[2 * fei + 1].set_ylim(0, fi)
+    plt.subplots_adjust(hspace=0.2)
+    plt.savefig(os.path.join(output_dir, svg_name))
+    plt.close(fig)
