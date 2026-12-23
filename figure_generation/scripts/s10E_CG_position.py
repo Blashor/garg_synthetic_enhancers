@@ -6,9 +6,7 @@ import random
 from scipy.ndimage import gaussian_filter1d
 
 
-# =========================
-# STYLE
-# =========================
+# plot style
 def set_style():
     ax = plt.gca()
     ax.spines[["right", "top"]].set_visible(False)
@@ -17,9 +15,6 @@ def set_style():
     ax.tick_params(axis="both", width=2)
 
 
-# =========================
-# SETTINGS
-# =========================
 inside_path = "../data/INSIDE_jun13.txt"
 
 n_enhs = 40
@@ -38,10 +33,8 @@ dinuc_sets = {
 normalize = True  # True = frequency per sequence, False = raw count
 
 
-# =========================
-# LOAD SEQUENCES
+# load sequences
 # enh_strings[enh_num][gen_num][0/1]
-# =========================
 enh_strings = np.zeros([n_enhs, n_gens, 2]).tolist()
 
 with open(inside_path) as file:
@@ -61,10 +54,8 @@ with open(inside_path) as file:
             enh_strings[enh_num][gen_num][1] = e2
 
 
-# =========================
-# COUNT POSITIONAL DINUCS
+# count positional dinucleotides
 # counts[name][gen] = np array of length 511
-# =========================
 counts = {name: {gen: np.zeros(seq_len - 1, dtype=np.int64) for gen in selected_gens} for name in dinuc_sets}
 
 totals = {gen: 0 for gen in selected_gens}
@@ -93,9 +84,7 @@ for gen in selected_gens:
                         counts[name][gen][i] += 1
 
 
-# =========================
-# PLOT 2x2 SUBFIGURES
-# =========================
+# plot distributions
 fig, axes = plt.subplots(4, 1, figsize=(12, 8), sharex=True, sharey=True)
 
 axes = axes.flatten()

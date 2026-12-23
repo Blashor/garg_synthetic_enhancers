@@ -100,12 +100,6 @@ def read_bigwig(filename, region):
     return records
 
 
-def plot_limits(records):
-    values = [v for a, b, v in records]
-    low, high = math.floor(min(0, min(values))), math.ceil(max(0, max(values)))
-    return low, high if high > low else low + 1
-
-
 def triangle_max(matrix, percentile=100):
     values = matrix[np.triu(np.isfinite(matrix) & (matrix > 0))]
     return max(1, math.ceil(float(np.percentile(values, percentile)))) if len(values) else 1
@@ -211,36 +205,34 @@ def plot_locus(region, fire, microc, origin, fibers, peaks, experimental, predic
         ax.axis("off")
         return ax
 
-    def label(text, y, x=12, size=25):
-        fig.text(x / width, 1 - y / height, text, fontsize=size * 0.72, va="baseline")
-
-    def colorbar(image, top, title):
-        ax = fig.add_axes([1780 / width, 1 - (top + 250) / height, 18 / width, 250 / height])
+    # contact maps
+    for title, matrix, resolution, maximum, matrix_origin, gamma, top, bar_top, bar_title in [
+        ("Micro-C", microc, hic_resolution, triangle_max(microc, hic_percentile), origin, 1, 36, 180, "Contacts"),
+        ("Fiber-seq", fire, 128, triangle_max(fire), None, fire_gamma, 636, 780, "Co-accessibility"),
+    ]:
+        fig.text(12/width, 1-(top+29)/height, title, fontsize=25*0.72, va="baseline")
+        image = short_to_fire_triangle(
+            axis(top, 550), matrix, region, resolution, maximum, matrix_origin, gamma
+        )
+        ax = fig.add_axes([1780/width, 1-(bar_top+250)/height, 18/width, 250/height])
         extend = "max" if np.any(image.get_array() > image.norm.vmax) else "neither"
         ticks = [0, image.norm.vmax]
         if image.norm.gamma != 1:
             ticks = sorted(set(ticks + [round(float(image.norm.inverse(0.5)))]))
         bar = fig.colorbar(image, cax=ax, extend=extend, ticks=ticks, format="%.0f")
         bar.ax.tick_params(labelsize=12.96, width=0.75, length=3)
-        bar.set_label(title, fontsize=14.4, labelpad=9)
+        bar.set_label(bar_title, fontsize=14.4, labelpad=9)
         bar.outline.set_linewidth(0.75)
 
-    label("Micro-C", 65)
-    image = short_to_fire_triangle(
-        axis(36, 550), microc, region, hic_resolution, triangle_max(microc, hic_percentile), origin
-    )
-    colorbar(image, 180, "Contacts")
-    label("Fiber-seq", 665)
-    image = short_to_fire_triangle(axis(636, 550), fire, region, 128, triangle_max(fire), gamma=fire_gamma)
-    colorbar(image, 780, "Co-accessibility")
-    label(f'Chr {chrom.removeprefix("chr")}: {start+1:,} - {end:,}', 1260, plot_left, 29)
+    fig.text(plot_left/width, 1-1260/height, f'Chr {chrom.removeprefix("chr")}: {start+1:,} - {end:,}',
+             fontsize=29*0.72, va="baseline")
     ax = axis(1200, 25)
     ax.plot([start, end], [0, 0], color="#555555", lw=1)
     step = 5000 if end - start <= 20000 else 10000
     for p in range(math.ceil(start / step) * step, end, step):
         ax.text(p, 0.25, f"{p//1000:,} kb", ha="center", fontsize=17.28)
     ax.set_ylim(-0.2, 1)
-    label("FIRE", 1320)
+    fig.text(12/width, 1-1320/height, "FIRE", fontsize=25*0.72, va="baseline")
     ax = axis(1300, 24)
     ax.set_ylim(0, 1)
     for a, b in peaks:
@@ -257,7 +249,10 @@ def plot_locus(region, fire, microc, origin, fibers, peaks, experimental, predic
         )
         ax = axis(top, 49)
         ax.axis("on")
-        low, high = plot_limits(records)
+        values = [v for a, b, v in records]
+        low, high = math.floor(min(0, min(values))), math.ceil(max(0, max(values)))
+        if high <= low:
+            high = low + 1
         ax.set_ylim(low, high)
         ticks = sorted(set([low, 0, high]))
         ax.set_yticks(ticks, [f"{v:,}" for v in ticks])
@@ -275,7 +270,7 @@ def plot_locus(region, fire, microc, origin, fibers, peaks, experimental, predic
         ax.axhline(0, color="#d6d6d6", lw=0.4, zorder=0)
         vertices = [[(max(a, start), 0), (max(a, start), v), (min(b, end), v), (min(b, end), 0)] for a, b, v in records]
         ax.add_collection(PolyCollection(vertices, facecolors=color, edgecolors="none"))
-    label("Fibers", 1509)
+    fig.text(12/width, 1-1509/height, "Fibers", fontsize=25*0.72, va="baseline")
     ax = axis(1497, max(1, len(ends)) * 18)
     ax.set_ylim(max(1, len(ends)) - 0.5, -0.5)
     lines, blocks = [], []

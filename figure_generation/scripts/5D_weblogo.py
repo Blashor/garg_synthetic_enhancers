@@ -33,22 +33,7 @@ groups = {
     "SOX2": {"SOX2"},
     "NANOG": {"NANOG"},
 }
-for motif in [
-    "ZIC3",
-    "BACH2",
-    "LEF1",
-    "CTCF",
-    "KLF4",
-    "SP1",
-    "SP2",
-    "SP3",
-    "REST",
-    "PO2F1",
-    "PO2F2",
-    "PO3F1",
-    "MYOG",
-    "RFX3",
-]:
+for motif in ["ZIC3", "BACH2", "LEF1", "CTCF", "KLF4", "SP1", "SP2", "SP3", "REST", "PO2F1", "PO2F2", "PO3F1", "MYOG", "RFX3"]:
     groups[motif] = {motif}
 positions = {name: [] for name in groups}
 with open(data / "INSIDE_40_definitive/fimo.tsv") as file:
@@ -94,8 +79,7 @@ with open(outdir / "logo_counts.tsv", "w") as counts:
                     out.write(f">{name}_{i}\n{seq}\n")
                     alignment.append(seq.upper())
             counts.write(f"{group}\t{gen}\t{len(anchors)}\n")
-            # empirical base frequencies and log2 odds against a 0.25 background
-            # PWM uses 0.5 pseudocount per base; PPM is unsmoothed
+            # PPM unsmoothed; PWM log2 odds (0.25 background, 0.5 pseudocount/base)
             with open(fasta.with_suffix(".ppm.tsv"), "w") as ppm, open(fasta.with_suffix(".pwm.tsv"), "w") as pwm:
                 ppm.write("position\tA\tC\tG\tT\n")
                 pwm.write("position\tA\tC\tG\tT\n")
@@ -109,18 +93,9 @@ with open(outdir / "logo_counts.tsv", "w") as counts:
             for fmt, ext in [("pdf", "pdf"), ("logodata", "txt")]:
                 cmd = ["weblogo", "-f", str(fasta), "--format", fmt]
                 if fmt == "pdf":
-                    cmd += [
-                        "--aspect-ratio",
-                        "30",
-                        "--color-scheme",
-                        "classic",
-                        "--stacks-per-line",
-                        "100",
-                        "--resolution",
-                        "300",
-                        "--title",
-                        f"Generation: {gen}",
-                    ]
+                    cmd += ["--aspect-ratio", "30", "--color-scheme", "classic",
+                            "--stacks-per-line", "100", "--resolution", "300",
+                            "--title", f"Generation: {gen}"]
                 result = subprocess.run(cmd, check=True, capture_output=True)
                 (folder / f"def_{group}_G{gen}.{ext}").write_bytes(result.stdout)
             print(group, gen, len(anchors))
