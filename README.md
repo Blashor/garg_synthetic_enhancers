@@ -32,7 +32,7 @@ See https://github.com/calico/basenji for further documentation
 **Running instructions**  
 
 1. Basenji input tracks are prepared with `make_bigwig_tracks`
-   - Basenji input tracks are avaiable at https://zenodo.org/records/19477875
+   - Basenji input tracks are avaiable at https://zenodo.org/records/25515083
 2. Basenji Pipeline is run with `run_basenji.sh`
    - Model weights are available in the subdirectory `basenji_pipeline\model_params`
 
