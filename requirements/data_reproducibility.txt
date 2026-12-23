@@ -1,23 +1,71 @@
-Processed 'data' files are hosted at "ZENODO":
+Processed 'data' files are hosted at ZENODO:
 
-https://zenodo.org/records/19477875
+https://zenodo.org/records/25515083
 
-data.zip should be uncompressed and placed in figure_generation/
-model_weights.zip contains trained models weights
-model_input_data.zip contains bigwig tracks used to train basenji models
-gastruloids.zip contains images of shh gastruloids
+data.zip should be uncompressed into figure_generation/ (figure_generation/data/).
+model_weights.zip contains trained model weights.
+model_input_data.zip contains BigWig tracks used to train Basenji models.
+gastruloids.zip contains images of Shh gastruloids.
+sat_mutagenesis.zip contains H5 files with all possible single nucleotide edits across evolved INSIDE sequences.
+
+Run figure scripts from figure_generation/scripts/. Inputs are in ../data/ and figures are saved in ../figures/.
+
+Keep model_best.h5, params.json and targets.txt with their respective model and input tracks. Set the paths in the Basenji and INSIDE run scripts. Use the corresponding model and INSIDE trajectories for the chromosome 8/9 holdout and 5 kb promoter-exclusion analyses.
+
+WebLogo PWM and PPM files are in figure_generation/data/weblogos/. FIMO files are in figure_generation/data/INSIDE_40_definitive/ and figure_generation/data/INSIDE_1000/.
+
+DAF-seq reference sequences are in figure_generation/data/dafseq_reporter_fastas/.
+
+
+The following sequencing data and associated processed files are hosted at GEO:
+
+Description	Accession	Source
+Fiber-seq	GSE326533	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE326533
+ATAC-seq	GSE326658	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE326658
+DAF-seq	GSE326536	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE326536
+RNA-seq	GSE326659	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE326659
+scATAC-seq	GSE361677	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE361677
+MPRA	GSE361678	https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE361678
+
 
 The following 'data' files are hosted externally:
 
-	Description	File Name	Source
-	GRCm38 FASTA	GRCm38.primary_assembly.genome.fa	https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M23/GRCm38.primary_assembly.genome.fa.gz
-	GRCm38 GFF	gencode.vM23.annotation.gff3	https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M23/gencode.vM23.annotation.gff3.gz
-	Micro-C		4DNFI6HG4GP3.hic	https://data.4dnucleome.org/files-processed/4DNFI6HG4GP3/
-	H3K27ac	SRX027332.bw	https://chip-atlas.dbcls.jp/data/mm10/eachData/bw/SRX027332.bw
-	CTCF	SRX000540.bw	https://chip-atlas.dbcls.jp/data/mm10/eachData/bw/SRX000540.bw
-	H3K4me1	SRX000583.bw	https://chip-atlas.dbcls.jp/data/mm10/eachData/bw/SRX000583.bw
-	Med1	SRX022695.bw	https://chip-atlas.dbcls.jp/data/mm10/eachData/bw/SRX022695.bw
-	p300	SRX143842.bw	https://chip-atlas.dbcls.jp/data/mm10/eachData/bw/SRX143842.bw
-	DNAseI	SRX10040677.05.bed	https://chip-atlas.dbcls.jp/data/mm10/eachData/bed05/SRX10040677.05.bed
-	ATAC	SRX23682289.05.bed	https://chip-atlas.dbcls.jp/data/mm10/eachData/bed05/SRX23682289.05.bed
-	Mouse Motifs	HOCOMOCOv11_core_MOUSE_mono_meme_format.meme	https://hocomoco11.autosome.org/final_bundle/hocomoco11/core/MOUSE/mono/HOCOMOCOv11_core_MOUSE_mono_meme_format.meme
+Download files to figure_generation/data/ using the filenames below. Gunzip the genome and annotation. ChIP-Atlas tracks use mm10.
+
+Description	File Name	Source	Used by
+GRCm38 FASTA	GRCm38.primary_assembly.genome.fa	https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M23/GRCm38.primary_assembly.genome.fa.gz	S1F, sequence/reference workflows
+GRCm38 GFF	gencode.vM23.annotation.gff3	https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_mouse/release_M23/gencode.vM23.annotation.gff3.gz	00_closest_gene.py, S1C; FIRE ranking
+Micro-C	4DNFI6HG4GP3.hic	https://data.4dnucleome.org/files-processed/4DNFI6HG4GP3/	2D, S5C-E
+mm10 chromosome sizes	mm10.chrom.sizes	https://hgdownload.soe.ucsc.edu/goldenPath/mm10/bigZips/mm10.chrom.sizes	Cicero analysis
+H3K27ac	SRX027332.bw	https://chip-atlas.dbcls.jp/data/mm10/eachData/bw/SRX027332.bw	S3A matrix regeneration; plotting uses cached 3runs_2_merge.gz
+CTCF	SRX000540.bw	https://chip-atlas.dbcls.jp/data/mm10/eachData/bw/SRX000540.bw	S3A matrix regeneration; plotting uses cached 3runs_2_merge.gz
+H3K4me1	SRX000583.bw	https://chip-atlas.dbcls.jp/data/mm10/eachData/bw/SRX000583.bw	S3A matrix regeneration; plotting uses cached 3runs_2_merge.gz
+Med1	SRX022695.bw	https://chip-atlas.dbcls.jp/data/mm10/eachData/bw/SRX022695.bw	S3A matrix regeneration; plotting uses cached 3runs_2_merge.gz
+p300	SRX143842.bw	https://chip-atlas.dbcls.jp/data/mm10/eachData/bw/SRX143842.bw	S3A matrix regeneration; plotting uses cached 3runs_2_merge.gz
+DNaseI	SRX188657.05_DNASE.bed	https://chip-atlas.dbcls.jp/data/mm10/eachData/bed05/SRX188657.05.bed	S1D
+ATAC-seq	SRX4401197.05_ATAC.bed	https://chip-atlas.dbcls.jp/data/mm10/eachData/bed05/SRX4401197.05.bed	S1D
+DNaseI (original)	SRX10040677_danse.05.bed	https://chip-atlas.dbcls.jp/data/mm10/eachData/bed05/SRX10040677.05.bed	S1F GC ECDF
+ATAC-seq (original)	SRX23682289_atac.05.bed	https://chip-atlas.dbcls.jp/data/mm10/eachData/bed05/SRX23682289.05.bed	S1F GC ECDF
+DNaseI coverage	SRX188657_dnase.bw	https://chip-atlas.dbcls.jp/data/mm10/eachData/bw/SRX188657.bw	S1E correlation script
+ATAC-seq coverage	SRX4401197_atac.bw	https://chip-atlas.dbcls.jp/data/mm10/eachData/bw/SRX4401197.bw	S1E correlation script
+Mouse Motifs	HOCOMOCOv11_core_MOUSE_mono_meme_format.meme	https://hocomoco11.autosome.org/final_bundle/hocomoco11/core/MOUSE/mono/HOCOMOCOv11_core_MOUSE_mono_meme_format.meme	FIMO motif scans
+
+
+Generate the genome FASTA index with:
+samtools faidx figure_generation/data/GRCm38.primary_assembly.genome.fa
+
+
+Additional data and script paths:
+
+ATAC reporter analysis
+- CSV files are in figure_generation/data/atac_reporters/. Set the CSV and BigWig paths in the scripts in additional_analyses/atac_reporters/.
+
+Cicero
+- Download and uncompress esc_ATAC_ALL_pkmatrix.mtx, esc_ATAC_ALL_barcodes.tsv and esc_ATAC_ALL_peaks.tsv from GSE361677 into figure_generation/data/cicero/.
+- Place Supplemental Data Table 3.xlsx in the same directory.
+- Extract cicero_rds.zip so the four *_cicero_connections.rds files are in figure_generation/data/cicero/connections/.
+- Set scatac_dir and out_dir to the local cicero directory, chrom_sizes to mm10.chrom.sizes and fiber_xlsx to Supplemental Data Table 3.xlsx in fig_cicero_analysis_plot.R. Run fig_cicero_analysis_plot.R with analysis to calculate connections or plots to use the RDS files.
+
+MPRA
+- For the count-based MPRA analysis, place metadata_salil_deduplicate_v2.csv and the DNA1-3/RNA1-3 count tables in figure_generation/data/mpra/. Each sample has a <sample>_alignment/<sample>_mm0_counts.tsv file.
+- Set base_dir in mpra_final_plot.R to this directory. mpra_analysis_data_filtered.csv contains the processed activity data.
